@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { doc, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { FieldValue } from 'firebase-admin/firestore';
 import { ApplicationError } from '../../../common/errors/application.error';
 import { FirestoreService } from '../../../infra/firestore/firestore.service';
 import { dbOf } from '../../../infra/firestore/db';
@@ -15,19 +15,19 @@ export class FirestoreUserRepository implements UserRepository {
 
   async create(userId: string): Promise<GameUser> {
     const db = dbOf(this.firestore);
-    const ref = doc(db, USERS_COLLECTION, userId);
+    const ref = db.collection(USERS_COLLECTION).doc(userId);
 
-    await runTransaction(db, async (transaction) => {
+    await db.runTransaction(async (transaction) => {
       const snapshot = await transaction.get(ref);
 
-      if (snapshot.exists()) {
+      if (snapshot.exists) {
         throw new ApplicationError(409, 'Usuário já possui documento de jogo');
       }
 
       transaction.set(ref, {
         xp: INITIAL_XP,
         level: INITIAL_LEVEL,
-        createdAt: serverTimestamp(),
+        createdAt: FieldValue.serverTimestamp(),
       });
     });
 
