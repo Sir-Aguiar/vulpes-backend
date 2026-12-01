@@ -7,6 +7,7 @@ import { EnvService } from './config/env.service';
 import { GameServiceController } from './game-service.controller';
 import { GameServiceService } from './game-service.service';
 import { FirestoreModule } from './infra/firestore/firestore.module';
+import { BonusRulesModule } from './modules/bonus-rules/bonus-rules.module';
 import { UserModule } from './modules/user/user.module';
 
 @Module({
@@ -14,6 +15,7 @@ import { UserModule } from './modules/user/user.module';
     ConfigModule,
     FirestoreModule,
     UserModule,
+    BonusRulesModule,
     MessagingModule.registerAsync({
       imports: [ConfigModule],
       inject: [EnvService],
