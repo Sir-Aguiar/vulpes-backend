@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { FirestoreUserRepository } from './repositories/firestore-user.repository';
 import { UserRepository } from './repositories/user.repository';
+import { UserRegisteredConsumer } from './user-registered.consumer';
 import { UserController } from './user.controller';
 import { UserService } from './user.service';
 
@@ -8,6 +9,7 @@ import { UserService } from './user.service';
   controllers: [UserController],
   providers: [
     UserService,
+    UserRegisteredConsumer,
     {
       provide: UserRepository,
       useClass: FirestoreUserRepository,

@@ -12,6 +12,7 @@ import {
   parseStoredUserPreferences,
   UserPreferences,
 } from '../user/dto/user-preferences.dto';
+import { UserRegisteredPublisher } from '../../../../../libs/messaging/src';
 import { UserRepository } from '../user/repositories/user.repository';
 import { LoginDto } from './dto/login.dto';
 import { SignupDto } from './dto/signup.dto';
@@ -36,6 +37,7 @@ export class AuthService {
   constructor(
     private readonly userRepository: UserRepository,
     private readonly jwtService: JwtService,
+    private readonly userRegisteredPublisher: UserRegisteredPublisher,
   ) {}
 
   /**
@@ -60,6 +62,8 @@ export class AuthService {
       password: hashedPassword,
       role: Role.STUDENT,
     });
+
+    await this.userRegisteredPublisher.publish(user.userId);
 
     return this.buildAuthResponse(user);
   }

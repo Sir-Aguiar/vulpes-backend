@@ -22,6 +22,7 @@ libs/messaging/
       ping.topology.ts
       ping.publisher.ts
       ping.consumer.ts
+    user-registered.ts
 ```
 
 ## O que cada diretório significa
@@ -32,7 +33,9 @@ libs/messaging/
 
 `contracts` é o acordo entre os serviços: nome do exchange, routing key, fila e o formato do payload. Os dois lados importam daqui. Não há conexão nem regra de negócio.
 
-Cada assunto fica num diretório irmão de `ping`. Ali moram a topologia (`assert` do exchange, da fila e do bind), o publisher usado por quem envia e o consumer usado por quem escuta. O consumer só sobe se o nome dele estiver em `RabbitmqOptions.consumers`.
+Um assunto cuja reação cabe nesta lib, como o ping, fica num diretório irmão de `ping`: topologia, publisher e consumer. O consumer só sobe se o nome dele estiver em `RabbitmqOptions.consumers`.
+
+Quando a reação pertence a um serviço, como criar o documento do usuário no Firestore, o arquivo compartilhado junta contrato, topologia e publisher. O consumer fica no módulo desse serviço e usa o `Consumer` e a conexão exportados daqui. O `api-core` não registra esse consumer, então não escuta a própria fila.
 
 `messaging.module.ts` registra conexão, transporte e os assuntos no Nest. Exporte o publisher do assunto para o app que publica. O consumer fica interno: o `OnModuleInit` basta para ele começar a escutar.
 
