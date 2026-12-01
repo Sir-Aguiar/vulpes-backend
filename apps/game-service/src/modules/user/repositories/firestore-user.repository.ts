@@ -1,12 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { doc, runTransaction, serverTimestamp } from 'firebase/firestore';
+import { ApplicationError } from '../../../common/errors/application.error';
 import { FirestoreService } from '../../../infra/firestore/firestore.service';
 import { dbOf } from '../../../infra/firestore/db';
-import {
-  GameUser,
-  UserAlreadyExistsError,
-  UserRepository,
-} from './user.repository';
+import { GameUser, UserRepository } from './user.repository';
 
 const USERS_COLLECTION = 'users';
 const INITIAL_XP = 0;
@@ -24,7 +21,7 @@ export class FirestoreUserRepository implements UserRepository {
       const snapshot = await transaction.get(ref);
 
       if (snapshot.exists()) {
-        throw new UserAlreadyExistsError(userId);
+        throw new ApplicationError(409, 'Usuário já possui documento de jogo');
       }
 
       transaction.set(ref, {
