@@ -4,18 +4,7 @@ O `game-service` guarda só o estado de jogo. Identidade, turmas, listas e submi
 
 Há duas coleções no Firestore. Regras de bônus também existem em memória, num cache que não é coleção. O histórico de XP está definido na mecânica, mas ainda não é uma coleção.
 
-```mermaid
-flowchart LR
-  apiCore["api-core (Postgres)"] -->|"userId e eventos"| game["game-service"]
-  subgraph firestore [Firestore]
-    users["users / {userId}"]
-    rules["bonusRules / {ruleId}"]
-  end
-  game --> users
-  game --> rules
-  rules -->|"onSnapshot"| cache["RulesCacheService (memória)"]
-  cache -->|"regras ativas do evento"| game
-```
+![Modelo de dados do game-service](./DATA-DIAGRAM.png)
 
 | Nome                | Onde vive            | O que representa                                  |
 | ------------------- | -------------------- | ------------------------------------------------- |
@@ -29,16 +18,6 @@ flowchart LR
 ## `users`
 
 Um documento por usuário. O id do documento é o `userId` do `api-core`. O `game-service` não gera esse id: ele só cria o documento quando recebe o usuário.
-
-```mermaid
-UserDiagram
-  USER {
-    string userId PK "id do documento, UUID"
-    number xp "total acumulado, começa em 0"
-    number level "começa em 1"
-    timestamp createdAt "gravado pelo servidor"
-  }
-```
 
 | Campo       | Tipo          | Quem grava      | Significado                                                                 |
 | ----------- | ------------- | --------------- | --------------------------------------------------------------------------- |
@@ -56,28 +35,6 @@ A criação é única: se o documento já existe, a operação falha. Não há, 
 ## `bonusRules`
 
 Um documento por regra de bônus. O id do documento é o `ruleId`, em snake_case e começando com letra (`first_try`, `on_time`). Condições e bônus ficam **dentro** do documento. Não há subcoleção.
-
-```mermaid
-erDiagram
-  BONUS_RULE ||--|{ CONDITION : conditions
-  BONUS_RULE ||--|| PERCENT_BONUS : bonus
-  BONUS_RULE {
-    string ruleId PK "id do documento"
-    boolean active
-    string appliesTo "lista de eventos"
-    timestamp createdAt
-    timestamp updatedAt
-  }
-  CONDITION {
-    string fact
-    string op
-    string value "boolean, number, string ou lista"
-  }
-  PERCENT_BONUS {
-    string type "PERCENT"
-    number value "maior que 0 e no máximo 100"
-  }
-```
 
 | Campo        | Tipo               | Quem grava                        | Significado                                                                        |
 | ------------ | ------------------ | --------------------------------- | ---------------------------------------------------------------------------------- |
@@ -148,15 +105,6 @@ Estas três regras são o conteúdo inicial descrito na mecânica. Elas ainda n�
 ## Eventos que alimentam o cálculo
 
 Esses objetos não são documentos. São a carga que o `api-core` envia. Os fatos da tabela de condições saem daqui.
-
-```mermaid
-flowchart TB
-  sub["SUBMISSION_CORRECT"] --> calc["cálculo de XP"]
-  list["LIST_SUBMITTED"] --> calc
-  cache["regras ativas do evento"] --> calc
-  calc --> user["users.xp e users.level"]
-  calc --> ledger["histórico de XP (previsto)"]
-```
 
 | Evento               | Campos                                                                                      | Quando existe                                     |
 | -------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------- |
