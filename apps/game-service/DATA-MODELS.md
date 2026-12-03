@@ -108,7 +108,7 @@ Esses objetos não são documentos. São a carga que o `api-core` envia. Os fato
 
 | Evento               | Campos                                                                                      | Quando existe                                     |
 | -------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| `SUBMISSION_CORRECT` | `eventId`, `userId`, `taskId`, `classId?`, `classTaskListId?`, `firstTry`, `submittedAt`    | Uma submissão foi registrada como correta         |
+| `SUBMISSION_CORRECT` | `eventId`, `userId`, `taskId`, `classId?`, `classTaskId?`, `classTaskListId?`, `firstTry`, `submittedAt` | Uma submissão foi registrada como correta         |
 | `LIST_SUBMITTED`     | `eventId`, `userId`, `listId`, `classId`, `onTime`, `isFirstPerfectDelivery`, `submittedAt` | A lista foi enviada com todas as tarefas corretas |
 
 `eventId` serve para não processar o mesmo evento duas vezes. `isFirstPerfectDelivery` já chega decidido pelo `api-core`. O `game-service` não consulta as submissões dos outros alunos.
@@ -124,6 +124,11 @@ O `MECHANICS.md` descreve um registro gravado a cada concessão de XP. Ele ainda
 | `eventId`   | string, id do documento                  | Idempotência: o mesmo evento não gera outro registro |
 | `userId`    | string                                   | Usuário que recebeu o XP                             |
 | `event`     | `SUBMISSION_CORRECT` ou `LIST_SUBMITTED` | Tipo do evento                                       |
+| `taskId`    | string, opcional                         | Tarefa da submissão correta. Ausente em `LIST_SUBMITTED` |
+| `listId`    | string, opcional                         | Lista entregue. Ausente em `SUBMISSION_CORRECT`      |
+| `classId`   | string, opcional                         | Turma da resolução. Ausente na resolução pública     |
+| `classTaskId` | string, opcional                       | Tarefa da turma, quando a resolução não está numa lista |
+| `classTaskListId` | string, opcional                   | Item da lista, quando a resolução está numa lista    |
 | `base`      | number                                   | XP base usado na conta                               |
 | `applied`   | lista de `{ ruleId, percent }`           | Regras e percentuais **daquele momento**             |
 | `total`     | number                                   | XP concedido depois da soma aditiva                  |

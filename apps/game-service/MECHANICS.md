@@ -35,8 +35,9 @@ Os bônus não são fixos no código: são **regras guardadas no Firestore** (ve
 
 Uma mesma tarefa pode ser resolvida em dois contextos:
 
-- **Turma:** a submissão está associada a uma lista de uma turma (`classTaskListId`).
-- **Pública:** a submissão não tem vínculo com turma (tarefa `isPublic`).
+- **Turma, fora de lista:** a submissão está ligada à tarefa da turma (`classTaskId`).
+- **Turma, numa lista:** a submissão está ligada ao item da lista (`classTaskListId`). A lista em si entra no evento `LIST_SUBMITTED`, pelo `listId`.
+- **Pública:** a submissão não tem vínculo com turma (tarefa `isPublic`). Não traz `classTaskId` nem `classTaskListId`.
 
 ### Regra proposta: XP base uma vez por tarefa
 
@@ -61,7 +62,7 @@ Os **bônus de lista** (entrega antes do prazo, primeiro a entregar tudo correto
    ```
    SUBMISSION_CORRECT {            // submissão de uma tarefa registrada como correta
      eventId, userId, taskId,
-     classId?, classTaskListId?,
+     classId?, classTaskId?, classTaskListId?,
      firstTry, submittedAt
    }
 
