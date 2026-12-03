@@ -7,6 +7,9 @@ export const envSchema = z.object({
   GAME_SERVICE_PORT: z.coerce.number().int().positive().default(8081),
   RABBITMQ_URL: z.string().min(1, 'RABBITMQ_URL is required'),
 
+  // Mesmo segredo do api-core: o token do usuário é assinado lá e verificado aqui.
+  JWT_SECRET: z.string().min(1, 'JWT_SECRET is required'),
+
   FIREBASE_PROJECT_ID: z.string().min(1, 'FIREBASE_PROJECT_ID is required'),
   FIREBASE_CLIENT_EMAIL: z.string().min(1, 'FIREBASE_CLIENT_EMAIL is required'),
   FIREBASE_PRIVATE_KEY: z.string().min(1, 'FIREBASE_PRIVATE_KEY is required'),
